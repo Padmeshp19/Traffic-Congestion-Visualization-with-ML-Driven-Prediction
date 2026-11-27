@@ -720,26 +720,27 @@
     <div class="cmp-note" id="cmpNote"></div>
   </div>
 
-    <!-- BASELINE COMPARISON (filled from /baseline-comparison; hidden if the file has not been generated) -->
-  <div class="hourly-section" id="baselineSection" style="display:none">
-    <div class="chart-title"><span></span> Do the models beat simple rules? — Baseline Comparison (Total vehicles, held-out test set)</div>
-    <table class="cmp"><thead><tr><th>Method</th><th>Type</th><th>R²</th><th>MAE</th></tr></thead><tbody id="baselineBody"></tbody></table>
-    <div class="cmp-note" id="baselineNote"></div>
-  </div>
 
-  <!-- BOTTOM ROW -->
-  <div class="bottom-row">
-    <!-- FLYOVER IMPACT -->
-    <div class="flyover-panel" id="flyoverPanel">
-      <div class="panel-title"><span></span> 2-Wheeler Flyover Impact Analysis</div>
-      <div id="flyoverContent">
-        <div class="placeholder-msg" style="height:160px;">
-          <div class="ico">🛣️</div>
-          <div>Turn on the flyover toggle to see the impact</div>
+    <!-- BASELINE COMPARISON (filled from /baseline-comparison; hidden if the file has not been generated) -->
+    <!-- <div class="hourly-section" id="baselineSection" style="display:none">
+      <div class="chart-title"><span></span> Do the models beat simple rules? — Baseline Comparison (Total vehicles, held-out test set)</div>
+      <table class="cmp"><thead><tr><th>Method</th><th>Type</th><th>R²</th><th>MAE</th></tr></thead><tbody id="baselineBody"></tbody></table>
+      <div class="cmp-note" id="baselineNote"></div>
+    </div> -->
+    
+    <!-- BOTTOM ROW -->
+    <div class="bottom-row">
+      <!-- FLYOVER IMPACT -->
+      <div class="flyover-panel" id="flyoverPanel">
+        <div class="panel-title"><span></span> 2-Wheeler Flyover Impact Analysis</div>
+        <div id="flyoverContent">
+          <div class="placeholder-msg" style="height:160px;">
+            <div class="ico">🛣️</div>
+            <div>Turn on the flyover toggle to see the impact</div>
+          </div>
         </div>
       </div>
-    </div>
-
+      
     <!-- CONGESTION METER -->
     <div class="congestion-card">
       <div class="panel-title"><span style="background:var(--accent3)"></span> Congestion Level</div>
@@ -783,7 +784,7 @@
   <section class="feasibility-panel" aria-labelledby="feasibilityTitle">
     <div class="panel-title"><span style="background:var(--yellow)"></span><b id="feasibilityTitle" style="font-weight:inherit">Flyover Feasibility — Preliminary Conclusion</b></div>
     <p style="font-size:13px;color:var(--muted);line-height:1.6">
-      This assessment compares the selected model's predicted traffic for all 7 days and 24 hours with the 30% motorcycle-diversion scenario. It estimates traffic-volume impact only; it is not a construction approval.
+      This assessment compares the selected model's predicted traffic for all 7 days and 24 hours with Flask's dynamic motorcycle-diversion rate (about 30% in peak hours, lower off-peak; 30% is only the fallback). It estimates
     </p>
     <div class="feasibility-grid">
       <div class="feasibility-stat">
@@ -1320,7 +1321,7 @@ async function renderFeasibility(road, selectedModel, dayNum) {
       `<strong>Construction feasibility: not yet determinable.</strong> ` +
       `For <strong>${road}</strong>, the selected ${NAMES[selectedModel]} model estimates a ` +
       `${reductionPct.toFixed(1)}% average reduction in predicted hourly traffic volume ` +
-      `under the assumed 30% motorcycle diversion (${peakReductionPct.toFixed(1)}% during defined peak hours). ` +
+     `under the dynamic motorcycle-diversion rate (${peakReductionPct.toFixed(1)}% during defined peak hours). ` +
       `${reductionPct >= 8
         ? 'This is a positive traffic-impact signal and supports proceeding to a detailed site feasibility study.'
         : reductionPct >= 3
