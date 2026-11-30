@@ -402,6 +402,54 @@
     margin-bottom:28px;
   }
 
+
+  /* Preliminary flyover feasibility conclusion */
+  .feasibility-panel {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:22px;
+    margin-top:28px;
+  }
+  .feasibility-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+    margin:16px 0;
+  }
+  @media(max-width:800px){.feasibility-grid{grid-template-columns:1fr}}
+  .feasibility-stat {
+    background:var(--bg3);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:14px;
+  }
+  .feasibility-stat .fs-label {
+    color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px;
+  }
+  .feasibility-stat .fs-value {
+    font-family:'Rajdhani',sans-serif;font-size:23px;font-weight:700;color:var(--accent);
+    margin-top:5px;
+  }
+  .feasibility-verdict {
+    border:1px solid rgba(255,210,31,.35);
+    background:rgba(255,210,31,.07);
+    border-radius:10px;padding:14px;line-height:1.6;font-size:13px;
+  }
+  .feasibility-verdict strong {color:var(--yellow)}
+  .feasibility-note {font-size:12px;color:var(--muted);line-height:1.65;margin-top:12px}
+  /* Recommendation (demand + site readiness) */
+  .reco-card {margin-top:14px;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,0.02);font-size:13px;line-height:1.6}
+  .reco-card .reco-head {font-weight:700;font-size:15px;margin-bottom:6px}
+  .reco-card .reco-row {color:var(--muted)} .reco-card .reco-row b {color:var(--text)}
+  .reco-card ul {margin:6px 0 0 18px;padding:0;color:var(--muted);font-size:12px}
+  .reco-card .reco-small {margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.55;font-style:italic}
+  .reco-table-wrap {margin-top:14px;overflow-x:auto}
+  .reco-table {width:100%;border-collapse:collapse;font-size:12px}
+  .reco-table th,.reco-table td {padding:6px 10px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+  .reco-table th {color:var(--muted);font-weight:600}
+  .reco-table tr.reco-selected td {background:rgba(0,212,255,0.08)}
+
   /* Loading overlay */
   .loading { display:none; }
   .loading.show { display:flex; align-items:center; gap:8px; color:var(--accent); font-size:13px; }
@@ -672,19 +720,27 @@
     <div class="cmp-note" id="cmpNote"></div>
   </div>
 
-  <!-- BOTTOM ROW -->
-  <div class="bottom-row">
-    <!-- FLYOVER IMPACT -->
-    <div class="flyover-panel" id="flyoverPanel">
-      <div class="panel-title"><span></span> 2-Wheeler Flyover Impact Analysis</div>
-      <div id="flyoverContent">
-        <div class="placeholder-msg" style="height:160px;">
-          <div class="ico">🛣️</div>
-          <div>Turn on the flyover toggle to see the impact</div>
+
+    <!-- BASELINE COMPARISON (filled from /baseline-comparison; hidden if the file has not been generated) -->
+    <!-- <div class="hourly-section" id="baselineSection" style="display:none">
+      <div class="chart-title"><span></span> Do the models beat simple rules? — Baseline Comparison (Total vehicles, held-out test set)</div>
+      <table class="cmp"><thead><tr><th>Method</th><th>Type</th><th>R²</th><th>MAE</th></tr></thead><tbody id="baselineBody"></tbody></table>
+      <div class="cmp-note" id="baselineNote"></div>
+    </div> -->
+    
+    <!-- BOTTOM ROW -->
+    <div class="bottom-row">
+      <!-- FLYOVER IMPACT -->
+      <div class="flyover-panel" id="flyoverPanel">
+        <div class="panel-title"><span></span> 2-Wheeler Flyover Impact Analysis</div>
+        <div id="flyoverContent">
+          <div class="placeholder-msg" style="height:160px;">
+            <div class="ico">🛣️</div>
+            <div>Turn on the flyover toggle to see the impact</div>
+          </div>
         </div>
       </div>
-    </div>
-
+      
     <!-- CONGESTION METER -->
     <div class="congestion-card">
       <div class="panel-title"><span style="background:var(--accent3)"></span> Congestion Level</div>
@@ -692,7 +748,7 @@
         <div style="width:100%">
           <div class="congestion-bar-wrap">
             <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-              <span style="font-size:12px;color:var(--muted);">Congestion Index</span>
+              <span style="font-size:12px;color:var(--muted);">Traffic Volume Index</span>
               <span style="font-family:'JetBrains Mono';font-size:13px;color:var(--accent)" id="congPct">—</span>
             </div>
             <div class="congestion-bar-track">
@@ -724,6 +780,41 @@
     </div>
   </div>
 
+  <!-- PRELIMINARY FEASIBILITY CONCLUSION -->
+  <section class="feasibility-panel" aria-labelledby="feasibilityTitle">
+    <div class="panel-title"><span style="background:var(--yellow)"></span><b id="feasibilityTitle" style="font-weight:inherit">Flyover Feasibility — Preliminary Conclusion</b></div>
+    <p style="font-size:13px;color:var(--muted);line-height:1.6">
+      This assessment compares the selected model's predicted traffic for all 7 days and 24 hours with Flask's dynamic motorcycle-diversion rate (about 30% in peak hours, lower off-peak; 30% is only the fallback). It estimates
+    </p>
+    <div class="feasibility-grid">
+      <div class="feasibility-stat">
+        <div class="fs-label">Weekly traffic-volume reduction</div>
+        <div class="fs-value" id="feasibilityReduction">Calculating…</div>
+      </div>
+      <div class="feasibility-stat">
+        <div class="fs-label">Average motorcycles diverted / hour</div>
+        <div class="fs-value" id="feasibilityBikes">—</div>
+      </div>
+      <div class="feasibility-stat">
+        <div class="fs-label">Traffic-impact assessment</div>
+        <div class="fs-value" id="feasibilityTrafficVerdict">—</div>
+      </div>
+    </div>
+    <div class="feasibility-verdict" id="feasibilityConstructionVerdict">
+      <strong>Construction feasibility: undetermined.</strong>
+      Loading the selected road's scenario comparison…
+    </div>
+    <div id="recoPanel"></div>
+    <div id="sensitivityPanel" class="reco-card" style="margin-top:12px">
+      <div class="reco-head">Sensitivity analysis</div>
+      <div class="reco-small" id="sensitivitySummary">Loading parameter uncertainty…</div>
+      <div id="sensitivityTornado"></div>
+    </div>
+    <p class="feasibility-note" id="feasibilityEvidence">
+      The construction decision requires site-specific road width/right-of-way, ramp and junction geometry, structural and geotechnical review, safety/accessibility checks, utilities, environmental impact, construction and maintenance costs, and approval from the relevant authorities. These inputs are not available in the current traffic-prediction dataset.
+    </p>
+  </section>
+
 </div>
 
 <script>
@@ -731,7 +822,7 @@
 const NAMES  = {rf:'Random Forest', gbm:'Gradient Boosting'};
 const COLORS = {rf:'#00d4ff', gbm:'#b388ff'};
 const TARGETS = [['Cars','Cars'],['Motorcycles','Motorcycles'],['Buses','Buses'],['Trucks','Trucks + autos'],['Total_Vehicles','Total vehicles']];
-let model = 'gbm', flyoverOn = false, FLYOVER_IMPACT = {}, metrics = {}, cache = {}, reqId = 0;
+let model = 'gbm', flyoverOn = false, FLYOVER_IMPACT = {}, metrics = {}, cache = {}, reqId = 0, feasibilityReqId = 0;
 let hourlyChart = null, donutChart = null, weeklyChart = null;
 const $ = id => document.getElementById(id);
 const other = () => model === 'rf' ? 'gbm' : 'rf';
@@ -788,9 +879,37 @@ function updateMetricsUI() {
   $('cmpNote').textContent = `Gradient Boosting has the higher R² on ${wins} of ${TARGETS.length} targets (average gain ${(gainSum / TARGETS.length).toFixed(3)}). Both models use the same 5 inputs (road, day, hour, weekend, peak), so the gap is small. The selected model's columns are highlighted.`;
 }
 
+// Baseline comparison card: simple lookup rules vs the trained models (data from scripts/baseline_compare.py)
+function loadBaselineComparison() {
+  fetch('/baseline-comparison').then(r => r.ok ? r.json() : null).then(b => {
+    if (!b || !b.rows) return;                      // file not generated yet: keep the card hidden
+    const best = b.strongest_baseline;
+    $('baselineBody').innerHTML = b.rows.map(r => {
+      const isModel = r.type === 'model', isBest = r.name === best.name;
+      return `<tr><td class="${isModel ? 'sel' : ''}">${r.name}${isBest ? ' (strongest simple rule)' : ''}</td>` +
+             `<td>${isModel ? 'ML model' : 'Simple rule'}</td><td>${r.r2.toFixed(3)}</td><td>${Math.round(r.mae).toLocaleString()}</td></tr>`;
+    }).join('');
+    const g = b.gains_vs_strongest_baseline || {};
+    const part = n => g[n] ? `${n} ${g[n].r2_gain >= 0 ? '+' : ''}${g[n].r2_gain.toFixed(3)} R², MAE ${g[n].mae_change_pct > 0 ? '+' : ''}${g[n].mae_change_pct}%` : '';
+    $('baselineNote').textContent =
+      `The strongest simple rule is "${best.name}" (R² ${best.r2.toFixed(3)}). Compared with it: ${[part('Gradient Boosting'), part('Random Forest')].filter(Boolean).join('; ')}. ` +
+      `So road and hour explain most of the pattern, and the models add a modest gain. One random split of ${b.test_rows} test rows, so read small gaps with care.`;
+    $('baselineSection').style.display = '';
+  }).catch(() => {});
+}
+
+// Tell Flask which selection the dashboard is showing, so Unity can follow it. Fire-and-forget.
+function pushSelectionToUnity(road, dayNum, hour) {
+  fetch('/dashboard-selection', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({road, day_num: dayNum, hour, model, flyover: flyoverOn})
+  }).catch(() => {});
+}
+
 async function predict() {
   const tk = ++reqId; $('statsGrid').style.opacity = .55;
   const road = $('selRoad').value, dayNum = +$('selDay').value, hour = +$('selHour').value;
+  pushSelectionToUnity(road, dayNum, hour);
   const isPeak = (hour >= 7 && hour <= 10) || (hour >= 17 && hour <= 20);
   $('err').style.display = 'none';
 
@@ -842,6 +961,7 @@ async function predict() {
   renderFlyoverPanel(road, basePred, pred);
   renderHeat(grid, dayNum, hour, Math.max(...ref) * 1.1);
   renderBest(grid[dayNum], dayNum);
+  renderFeasibility(road, model, dayNum);
 }
 
 function renderHourlyChart(G, dayNum, hour) {
@@ -915,6 +1035,18 @@ function renderDonutChart(pred) {
 }
 
 
+// Weekly (168-slot) flyover summary from the base grid and the flyover grid of the same road + model.
+// "Diverted" is measured from the grids themselves (base bikes minus flyover bikes), the same way renderFeasibility() does it.
+function weeklyFlyoverSummary(base, fly) {
+  const b = base.flat(), f = fly.flat(), n = b.length;
+  let bikes = 0, total = 0, diverted = 0;
+  for (let i = 0; i < n; i++) { bikes += b[i][1]; total += b[i][4]; diverted += Math.max(0, b[i][1] - f[i][1]); }
+  return {
+    avgBikes: Math.round(bikes / n), avgTotal: Math.round(total / n), avgDiverted: Math.round(diverted / n),
+    reductionPct: total ? ((total - f.reduce((a, x) => a + x[4], 0)) / total * 100).toFixed(1) : '0.0'
+  };
+}
+
 function renderFlyoverPanel(road, basePred, pred) {
   const panel = document.getElementById('flyoverPanel');
   const content = document.getElementById('flyoverContent');
@@ -922,21 +1054,38 @@ function renderFlyoverPanel(road, basePred, pred) {
 
   if (!flyoverOn) {
     panel.classList.remove('active-flyover');
-    if (impact) {
+    // Flyover OFF: the impact card is built from the SAME week grids (7 x 24 = 168 slots) and the SAME selected model
+    // as the Flyover Feasibility panel, so both always agree and both follow the Random Forest / Gradient Boosting toggle.
+    // The grids come from getGrid(), so they are cached and add no extra requests once a road/model has been loaded.
+    const tk = reqId, m = model;
+    content.innerHTML = `<div style="color:var(--muted);font-size:13px;">Calculating flyover impact for <strong style="color:var(--text)">${road}</strong>…</div>`;
+    Promise.all([getGrid(m, road, false), getGrid(m, road, true)]).then(([b, f]) => {
+      if (tk !== reqId || flyoverOn) return;            // a newer selection replaced this one
+      const s = weeklyFlyoverSummary(b, f);
       content.innerHTML = `
         <div style="color:var(--muted);font-size:13px;margin-bottom:12px;">Estimated flyover impact for <strong style="color:var(--text)">${road}</strong></div>
         <div class="impact-grid">
-          <div class="impact-item"><div class="val" style="color:var(--accent2)">${impact.avg_motorcycles.toLocaleString()}</div><div class="lbl">Avg Daily Bikes</div></div>
-          <div class="impact-item"><div class="val">${impact.congestion_reduction_pct}%</div><div class="lbl">Potential Reduction</div></div>
-          <div class="impact-item"><div class="val" style="color:var(--yellow)">${impact.bikes_diverted.toLocaleString()}</div><div class="lbl">Bikes Diverted/hr</div></div>
-          <div class="impact-item"><div class="val" style="color:var(--green)">${impact.avg_total.toLocaleString()}</div><div class="lbl">Avg Total Vehicles</div></div>
+          <div class="impact-item"><div class="val" style="color:var(--accent2)">${s.avgBikes.toLocaleString()}</div><div class="lbl">Avg Bikes/hr</div></div>
+          <div class="impact-item"><div class="val">${s.reductionPct}%</div><div class="lbl">Modelled Volume Reduction</div></div>
+          <div class="impact-item"><div class="val" style="color:var(--yellow)">${s.avgDiverted.toLocaleString()}</div><div class="lbl">Bikes Diverted/hr</div></div>
+          <div class="impact-item"><div class="val" style="color:var(--green)">${s.avgTotal.toLocaleString()}</div><div class="lbl">Avg Total Vehicles/hr</div></div>
         </div>
         <div style="margin-top:12px;padding:10px;background:rgba(0,212,255,0.06);border-radius:8px;font-size:12px;color:var(--muted);">
-          💡 Toggle Flyover ON to see the predicted reduction in real time
+          💡 Toggle Flyover ON to see the predicted reduction in real time<br>
+          <span style="opacity:.8">${NAMES[m]} model · average of all 168 day-hour slots (7 days × 24 hours)</span>
         </div>`;
-    } else {
-      content.innerHTML = `<div style="padding:12px;background:rgba(0,212,255,0.06);border-radius:8px;font-size:12px;color:var(--muted);">Toggle Flyover ON to simulate the 2-wheeler diversion for this road.</div>`;
-    }
+    }).catch(() => {
+      if (tk !== reqId || flyoverOn) return;
+      const impact = FLYOVER_IMPACT[road];              // fallback only if the grids cannot be loaded: training-data averages
+      content.innerHTML = impact ? `
+        <div style="color:var(--muted);font-size:13px;margin-bottom:12px;">Estimated flyover impact for <strong style="color:var(--text)">${road}</strong> (training-data average)</div>
+        <div class="impact-grid">
+          <div class="impact-item"><div class="val" style="color:var(--accent2)">${impact.avg_motorcycles.toLocaleString()}</div><div class="lbl">Avg Bikes/hr</div></div>
+          <div class="impact-item"><div class="val">${impact.congestion_reduction_pct}%</div><div class="lbl">Modelled Volume Reduction</div></div>
+          <div class="impact-item"><div class="val" style="color:var(--yellow)">${impact.bikes_diverted.toLocaleString()}</div><div class="lbl">Bikes Diverted/hr</div></div>
+          <div class="impact-item"><div class="val" style="color:var(--green)">${impact.avg_total.toLocaleString()}</div><div class="lbl">Avg Total Vehicles/hr</div></div>
+        </div>` : `<div style="padding:12px;background:rgba(0,212,255,0.06);border-radius:8px;font-size:12px;color:var(--muted);">Toggle Flyover ON to simulate the 2-wheeler diversion for this road.</div>`;
+    });
     return;
   }
 
@@ -959,7 +1108,7 @@ function renderFlyoverPanel(road, basePred, pred) {
     </div>
     <div class="impact-grid" style="margin-top:12px;">
       <div class="impact-item"><div class="val">${diverted.toLocaleString()}</div><div class="lbl">Bikes Diverted</div></div>
-      <div class="impact-item"><div class="val">${reductionPct}%</div><div class="lbl">Congestion Drop</div></div>
+      <div class="impact-item"><div class="val">${reductionPct}%</div><div class="lbl">Traffic Volume Drop</div></div>
       <div class="impact-item"><div class="val" style="color:var(--accent2)">${basePred.bikes.toLocaleString()}</div><div class="lbl">Bikes Before</div></div>
       <div class="impact-item"><div class="val" style="color:var(--green)">${pred.bikes.toLocaleString()}</div><div class="lbl">Bikes After</div></div>
     </div>`;
@@ -1018,12 +1167,202 @@ function renderBest(dayRow, d) {
   const q = hrs.reduce((a, b) => b[0] < a[0] ? b : a), b = hrs.reduce((a, c) => c[0] > a[0] ? c : a);
   $('bestTime').innerHTML = `💡 Best time to travel on ${DAYN[d]} (6 AM to 10 PM): <b>${h12(q[1])}</b> with about ${q[0].toLocaleString()} vehicles. Busiest: <b style="color:var(--red)">${h12(b[1])}</b> with about ${b[0].toLocaleString()}.`;
 }
+
+// ---- Recommendation = demand (from the models) + site readiness (data/junction_profiles.json) ----
+const recoCache = {};
+const escHtml = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RECO_COLORS = {recommended:'var(--green)', second:'var(--yellow)', not_recommended:'var(--red)', provisional:'var(--accent)', withheld:'var(--accent)'};
+const TIER_TEXT = {high:'High bike demand', medium:'Medium bike demand', low:'Low bike demand'};
+
+// Returns {row, data} for the selected road, or null (the old logic is then used as a fallback).
+async function getRecommendation(selectedModel, road, dayNum) {
+  try {
+    const key = selectedModel + ':' + dayNum;
+    if (!recoCache[key]) {
+      const r = await fetch('/flyover-recommendation?model=' + encodeURIComponent(selectedModel) + '&day_num=' + dayNum);
+      if (!r.ok) return null;
+      recoCache[key] = await r.json();
+    }
+    const data = recoCache[key];
+    const row = (data.roads || []).find(x => x.road === road);
+    return row ? {row, data} : null;
+  } catch (e) { return null; }
+}
+
+function renderRecoPanel(reco, road) {
+  const {row, data} = reco;
+  const color = RECO_COLORS[row.recommendation_level] || 'var(--text)';
+  const items = (row.open_items || []).map(i => `<li>${escHtml(i)}</li>`).join('');
+  const notes = (data.data_notes || []).map(n => `<li>${escHtml(n)}</li>`).join('');
+  const tr = (data.roads || []).map(x => `
+      <tr class="${x.road === road ? 'reco-selected' : ''}">
+        <td>${x.demand_rank}</td><td>${escHtml(x.road)}</td>
+        <td>${x.avg_bikes_diverted_per_hr.toLocaleString()}</td>
+        <td>${escHtml(TIER_TEXT[x.demand_tier] || x.demand_tier)}</td>
+        <td>${x.peak_vc.toFixed(2)}×</td><td>${x.vehicle_hours_saved.toLocaleString()} h</td>
+        <td>${escHtml(x.site_label)}</td>
+        <td style="color:${RECO_COLORS[x.recommendation_level] || 'var(--text)'}">${escHtml(x.recommendation)}</td>
+      </tr>`).join('');
+  const compatible = row.site_status === 'compatible_assumed';
+  $('recoPanel').innerHTML = `
+    <div class="reco-card">
+      <div class="reco-head" style="color:${color}">${escHtml(row.recommendation)}</div>
+      <div class="reco-row"><b>Demand:</b> ${escHtml(TIER_TEXT[row.demand_tier] || row.demand_tier)} &mdash;
+        ${row.avg_bikes_diverted_per_hr.toLocaleString()} motorcycles diverted per hour on average
+        (${row.peak_bikes_diverted_per_hr.toLocaleString()} in peak hours); rank ${row.demand_rank} of ${row.roads_ranked} roads.</div>
+      <div class="reco-row"><b>Benefit:</b> ${escHtml(row.verdict)} &mdash;
+        peak v/c ${row.peak_vc.toFixed(2)}×, ${row.vehicle_hours_saved.toLocaleString()} vehicle-hours saved,
+        useful in ${row.useful_hours} hours; peak diversion ${(row.peak_diversion_rate * 100).toFixed(1)}%.</div>
+      <div class="reco-row"><b>Site:</b> ${escHtml(row.site_label)}${row.site_notes ? ' &mdash; ' + escHtml(row.site_notes) : ''}</div>
+      ${items ? `<div class="reco-row" style="margin-top:6px"><b>${compatible ? 'Still to confirm on site:' : 'Needed to conclude:'}</b></div><ul>${items}</ul>` : ''}
+      <div class="reco-small">Note: ${escHtml(compatible ? (data.environment_note || '') : (data.inconclusive_note || ''))}</div>
+    </div>
+    <details class="reco-table-wrap">
+      <summary style="cursor:pointer;color:var(--muted);font-size:12px">Show ranking of all ${data.roads.length} roads</summary>
+      <table class="reco-table">
+        <thead><tr><th>#</th><th>Road</th><th>Bikes diverted / hr</th><th>Demand</th><th>Peak v/c</th><th>Saved h</th><th>Site</th><th>Recommendation</th></tr></thead>
+        <tbody>${tr}</tbody>
+      </table>
+      ${notes ? `<ul style="margin-top:8px">${notes}</ul>` : ''}
+    </details>`;
+}
+
+// Estimate traffic-volume benefit across all 168 day/hour slots for the selected road.
+// This is a traffic proxy, not a full transport, engineering, or financial feasibility study.
+async function renderFeasibility(road, selectedModel, dayNum) {
+  const currentRequest = ++feasibilityReqId;
+  const reductionEl = $('feasibilityReduction');
+  const bikesEl = $('feasibilityBikes');
+  const trafficVerdictEl = $('feasibilityTrafficVerdict');
+  const constructionEl = $('feasibilityConstructionVerdict');
+
+  reductionEl.textContent = 'Calculating…';
+  bikesEl.textContent = '—';
+  trafficVerdictEl.textContent = '—';
+
+  try {
+    const [baselineGrid, flyoverGrid] = await Promise.all([
+      getGrid(selectedModel, road, false),
+      getGrid(selectedModel, road, true)
+    ]);
+    if (currentRequest !== feasibilityReqId) return;
+
+    let baselineTotal = 0;
+    let flyoverTotal = 0;
+    let bikesDiverted = 0;
+    let slots = 0;
+    let peakBaseline = 0;
+    let peakFlyover = 0;
+    let peakSlots = 0;
+
+    for (let d = 0; d < 7; d++) {
+      for (let h = 0; h < 24; h++) {
+        const before = at(baselineGrid, d, h);
+        const after = at(flyoverGrid, d, h);
+        baselineTotal += before.total;
+        flyoverTotal += after.total;
+        bikesDiverted += Math.max(0, before.bikes - after.bikes);
+        slots++;
+        const peak = (h >= 7 && h <= 10) || (h >= 17 && h <= 20);
+        if (peak) {
+          peakBaseline += before.total;
+          peakFlyover += after.total;
+          peakSlots++;
+        }
+      }
+    }
+
+    const reductionPct = baselineTotal > 0
+      ? ((baselineTotal - flyoverTotal) / baselineTotal) * 100 : 0;
+    const avgBikesDiverted = slots > 0 ? bikesDiverted / slots : 0;
+    const peakReductionPct = peakBaseline > 0
+      ? ((peakBaseline - peakFlyover) / peakBaseline) * 100 : 0;
+
+    reductionEl.textContent = `${reductionPct.toFixed(1)}%`;
+    bikesEl.textContent = Math.round(avgBikesDiverted).toLocaleString();
+    const reco = await getRecommendation(selectedModel, road, dayNum);
+    if (currentRequest !== feasibilityReqId) return;
+    $('recoPanel').innerHTML = '';
+    if (reco) {
+      trafficVerdictEl.textContent = reco.row.verdict;
+      trafficVerdictEl.style.color = reco.row.verdict === 'Prioritize' ? 'var(--green)'
+        : reco.row.verdict === 'Consider' ? 'var(--yellow)' : 'var(--red)';
+    } else if (reductionPct >= 8) {
+      trafficVerdictEl.textContent = 'Meaningful modelled benefit';
+      trafficVerdictEl.style.color = 'var(--green)';
+    } else if (reductionPct >= 3) {
+      trafficVerdictEl.textContent = 'Modest modelled benefit';
+      trafficVerdictEl.style.color = 'var(--yellow)';
+    } else {
+      trafficVerdictEl.textContent = 'Limited modelled benefit';
+      trafficVerdictEl.style.color = 'var(--red)';
+    }
+
+    if (reco) {
+      const rr = reco.row, th = reco.data.thresholds || {};
+      const reasons = {
+        recommended: `2-wheeler demand is high on both the average and the peak-hour count, and the straight metro-corridor layout supports a 2-wheeler flyover, so a flyover is recommended here.`,
+        second: `2-wheeler demand is medium, so a flyover is justified here but ranks below the high-demand junctions.`,
+        not_recommended: `2-wheeler demand (average and peak-hour) is below the minimum needed to justify a flyover, so it is not recommended here.`,
+        provisional: `Judged on 2-wheeler demand alone (${rr.demand_tier} demand), this is the indicated outcome. It cannot be concluded, however, because no surrounding-environment data is available for this junction yet.`,
+        withheld: `2-wheeler demand is ${rr.demand_tier}, but no surrounding-environment data is available for this junction, so no verdict can be given until it is recorded.`
+      };
+      constructionEl.innerHTML =
+        `<strong>${(rr.recommendation_level === 'withheld' || rr.recommendation_level === 'provisional') ? '' : 'Verdict: '}${escHtml(rr.recommendation)}.</strong> ` +
+        `For <strong>${escHtml(road)}</strong>, the selected ${NAMES[selectedModel]} model estimates about ` +
+        `${rr.avg_bikes_diverted_per_hr.toLocaleString()} motorcycles diverted per hour on average ` +
+        `(${rr.peak_bikes_diverted_per_hr.toLocaleString()} in peak hours), with peak v/c ${rr.peak_vc.toFixed(2)}× ` +
+        `and ${rr.vehicle_hours_saved.toLocaleString()} vehicle-hours saved on the selected day, ` +
+        `ranking ${rr.demand_rank} of ${rr.roads_ranked} roads by 2-wheeler demand. ` +
+        (reasons[rr.recommendation_level] || '');
+      renderRecoPanel(reco, road);
+    } else
+    constructionEl.innerHTML =
+      `<strong>Construction feasibility: not yet determinable.</strong> ` +
+      `For <strong>${road}</strong>, the selected ${NAMES[selectedModel]} model estimates a ` +
+      `${reductionPct.toFixed(1)}% average reduction in predicted hourly traffic volume ` +
+     `under the dynamic motorcycle-diversion rate (${peakReductionPct.toFixed(1)}% during defined peak hours). ` +
+      `${reductionPct >= 8
+        ? 'This is a positive traffic-impact signal and supports proceeding to a detailed site feasibility study.'
+        : reductionPct >= 3
+          ? 'This is a modest traffic-impact signal; compare it with alternative junction improvements before advancing.'
+          : 'The estimated traffic-volume benefit is limited; investigate other congestion-management options before advancing.'} ` +
+      `The model alone cannot establish whether building a flyover is technically, financially, or legally feasible.`;
+
+    $('feasibilityEvidence').textContent =
+      (reco
+        ? `Decision logic: benefit is Prioritize at peak v/c ≥ ${reco.data.benefit_thresholds.near_gridlock_vc.toFixed(2)} with at least ${reco.data.benefit_thresholds.min_saved_vehicle_hours} saved vehicle-hours and ${reco.data.benefit_thresholds.min_useful_hours} useful hours; Consider at peak v/c ≥ ${reco.data.benefit_thresholds.heavy_vc.toFixed(2)} with a positive saving; otherwise Monitor. Site-readiness data is shown separately, and missing site data keeps the recommendation provisional. `
+        : 'Decision logic: ≥8% modelled volume reduction = meaningful traffic-impact signal; 3–<8% = modest; <3% = limited. ') +
+      'These are project screening thresholds, not official engineering standards. ' +
+      'Construction feasibility remains unconfirmed until site-specific right-of-way and road width, ramp geometry, structural/geotechnical conditions, road safety, utilities, environmental effects, capital and maintenance costs, and approvals are assessed. ' +
+      'The dataset includes generated/derived road profiles. The validation report records video observations for only 4 hours per day across 7 days (28 of 168 day/hour cells), and the generated profiles are not independent site measurements. Validate the estimates with representative field counts before making a planning decision.';
+    const sensitivity = await fetch('/flyover-sensitivity?model=' + encodeURIComponent(selectedModel) +
+      '&road=' + encodeURIComponent(road) + '&day_num=' + dayNum).then(r => r.ok ? r.json() : null);
+    if (sensitivity && currentRequest === feasibilityReqId) {
+      const range = sensitivity.p10_p90.vehicle_hours_saved;
+      $('sensitivitySummary').textContent =
+        `Across ${sensitivity.runs} sampled parameter combinations, saved vehicle-hours range from ` +
+        `${range[0].toLocaleString()} (P10) to ${range[1].toLocaleString()} (P90). ` +
+        `The baseline verdict held in ${sensitivity.verdict_holds_pct}% of runs.`;
+      $('sensitivityTornado').innerHTML = (sensitivity.tornado || []).slice(0, 4).map(x =>
+        `<div class="reco-row"><b>${escHtml(x.label)}:</b> ±${x.impact_hours.toLocaleString()} saved hours</div>`).join('');
+    }
+  } catch (e) {
+    if (currentRequest !== feasibilityReqId) return;
+    reductionEl.textContent = 'Unavailable';
+    bikesEl.textContent = '—';
+    trafficVerdictEl.textContent = 'Cannot assess';
+    constructionEl.innerHTML =
+      '<strong>Construction feasibility: undetermined.</strong> The scenario predictions could not be loaded. Check the Flask server and model files.';
+  }
+}
+
 // ---- Init ----
 ['selRoad','selDay','selHour'].forEach(id => $(id).addEventListener('change', predict));
 Promise.all([
   fetch('/flyover-impact').then(r => r.json()).catch(() => ({})),
   fetch('/model-metrics').then(r => r.json()).catch(() => ({}))
-]).then(([fi, mt]) => { FLYOVER_IMPACT = fi; metrics = mt; updateMetricsUI(); predict(); });
+]).then(([fi, mt]) => { FLYOVER_IMPACT = fi; metrics = mt; updateMetricsUI(); predict(); loadBaselineComparison(); });
 </script>
 </body>
 </html>
